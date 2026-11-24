@@ -16131,6 +16131,16 @@ html[data-ui-mode=mini] .td-datagrid .tf-editor .te-combo {
   color: var(--bs-white) !important;
   background-color: var(--bs-primary) !important;
 }
+.tl-formgroup .col-auto:has(.tn-toolbox) {
+  display: flex;
+  align-items: center;
+}
+.tl-formgroup .col-auto:has(.tn-toolbox) > .tn-toolbox {
+  height: 100%;
+}
+.tl-formgroup .col-auto:has(.tn-toolbox) > .tn-toolbox button {
+  height: 100%;
+}
 
 .tp-image {
   display: block !important;

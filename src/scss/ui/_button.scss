@@ -151,6 +151,16 @@ button {
 			}
 		}
 	}
+	.col-auto:has(.tn-toolbox){
+		display: flex;
+		align-items: center;
+		>.tn-toolbox{
+			height: 100%;
+			button{
+				height: 100%;
+			}
+		}
+	}
 }
 .tp-image {
 	@extend .img-fluid;
