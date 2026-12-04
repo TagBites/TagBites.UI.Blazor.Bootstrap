@@ -1,0 +1,303 @@
+// Cień przy krawędzi przewijanego kontenera, sygnalizujący, że jest więcej treści.
+// Bez JS i bez zmian w HTML: ::before / ::after przyklejone (sticky) do krawędzi,
+// widoczność sterowana animacją podpiętą pod scroll (animation-timeline).
+// Przeglądarki bez animation-timeline: brak cieni (opacity: 0).
+
+:root {
+    --t-scroll-shadow-size: 38px;
+    --t-scroll-shadow-color: rgb(0 0 0 / 0.24);
+    --t-scroll-shadow-fade: 40px; // odcinek przewinięcia, na którym cień narasta/zanika
+    --t-scrollbar-thumb: #d2d2d2;
+    --t-scrollbar-width: 8px; // jak ::-webkit-scrollbar w layout/_scrollbar.scss
+}
+
+html[data-bs-theme="dark"] {
+    --t-scroll-shadow-color: rgb(0 0 0 / 0.6);
+    --t-scrollbar-thumb: #464646;
+}
+
+@keyframes t-scroll-shadow-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes t-scroll-shadow-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+// Gradient cienia z łagodnym początkiem: krycie maleje kwadratowo, (1 - x)^2,
+// więc od strony treści cień wyłania się płynnie, bez widocznej granicy,
+// jaką daje gradient liniowy.
+@function -scroll-shadow-gradient($direction, $c: var(--t-scroll-shadow-color)) {
+    @return linear-gradient(
+        $direction,
+        $c,
+        color-mix(in srgb, #{$c} 56%, transparent) 25%,
+        color-mix(in srgb, #{$c} 25%, transparent) 50%,
+        color-mix(in srgb, #{$c} 6%, transparent) 75%,
+        transparent
+    );
+}
+
+@mixin -scroll-shadow-base($axis) {
+    &::before,
+    &::after {
+        content: "";
+        position: sticky;
+        z-index: 2;
+        flex: 0 0 var(--t-scroll-shadow-size);
+        pointer-events: none;
+        opacity: 0;
+    }
+
+    @supports (animation-timeline: scroll()) {
+        &::before {
+            animation: t-scroll-shadow-in linear both;
+            animation-timeline: scroll(nearest $axis);
+            animation-range: 0 var(--t-scroll-shadow-fade);
+        }
+        &::after {
+            animation: t-scroll-shadow-out linear both;
+            animation-timeline: scroll(nearest $axis);
+            animation-range: calc(100% - var(--t-scroll-shadow-fade)) 100%;
+        }
+    }
+}
+
+// Przewijanie poziome. Kontener musi być flexem w rzędzie: wtedy ::before / ::after
+// są elementami flex obok treści i (dzięki ujemnym marginesom) nie zajmują miejsca.
+// W zwykłym bloku tworzyłyby dodatkową linię i przesuwały treść w dół.
+@mixin scroll-shadow-x {
+    @include -scroll-shadow-base(inline);
+    display: flex;
+    flex-wrap: nowrap;
+
+    > * {
+        flex-shrink: 0;
+    }
+
+    &::before,
+    &::after {
+        align-self: stretch;
+    }
+    &::before {
+        left: 0;
+        margin-right: calc(-1 * var(--t-scroll-shadow-size));
+        background: -scroll-shadow-gradient(to right);
+    }
+    &::after {
+        right: 0;
+        margin-left: calc(-1 * var(--t-scroll-shadow-size));
+        background: -scroll-shadow-gradient(to left);
+    }
+}
+
+// Przewijanie pionowe. --t-scroll-shadow-inset = padding kontenera: element sticky
+// trzyma się krawędzi pomniejszonej o padding, więc ujemne inset/marginesy dosuwają
+// cień do samej krawędzi i rozciągają go na pełną szerokość.
+@mixin scroll-shadow-y {
+    $inset: var(--t-scroll-shadow-inset, 0px);
+    @include -scroll-shadow-base(block);
+
+    &::before,
+    &::after {
+        display: block;
+        // we flexie w kolumnie z align-items: center (np. aside z .navbar) pusty
+        // pseudo-element miałby szerokość 0 - rozciągamy go na całą szerokość
+        align-self: stretch;
+        height: var(--t-scroll-shadow-size);
+        margin-left: calc(-1 * #{$inset});
+        margin-right: calc(-1 * #{$inset});
+    }
+    &::before {
+        top: calc(-1 * #{$inset});
+        margin-bottom: calc(-1 * var(--t-scroll-shadow-size));
+        background: -scroll-shadow-gradient(to bottom);
+    }
+    &::after {
+        bottom: calc(-1 * #{$inset});
+        margin-top: calc(-1 * var(--t-scroll-shadow-size));
+        background: -scroll-shadow-gradient(to top);
+    }
+}
+
+// Pasek przewijania zawsze zajmuje miejsce (nic nie skacze), ale jest przezroczysty.
+// Kolor dostaje po najechaniu na cały obiekt (np. cały header zakładek, a nie tylko ul).
+//
+// Chrome/Edge/Safari: ::-webkit-scrollbar (wygląd 8/6 px z layout/_scrollbar.scss).
+// Chrome przy samej zmianie koloru uchwytu przez :hover odrysowuje pasek z opóźnieniem
+// albo wcale. Prawie niewidoczna zmiana tła ::-webkit-scrollbar na hover wymusza
+// odrysowanie całego paska (sprawdzone 2026-12-03). Standardowe scrollbar-color
+// działa niezawodnie, ale w Chrome daje systemowy pasek ze strzałkami - nie ten wygląd.
+//
+// Firefox (bez ::-webkit-scrollbar): scrollbar-color.
+.tn-ribbon > section,
+.tc-tabs > header > ul,
+.tc-tabs > section,
+.tc-tabs > section > .td-datagrid,
+.tw-window > aside {
+    &::-webkit-scrollbar-thumb {
+        background: transparent !important;
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+        scrollbar-width: thin;
+        scrollbar-color: transparent transparent;
+    }
+}
+
+.tn-ribbon:hover > section,
+.tc-tabs > header:hover > ul,
+.tc-tabs > section:hover,
+.tc-tabs > section:hover > .td-datagrid,
+.tw-window > aside:hover {
+    // wymusza odrysowanie paska w Chrome (alfa 1/255 - niewidoczne)
+    &::-webkit-scrollbar {
+        background-color: rgb(0 0 0 / 0.004);
+    }
+    // drugi selektor nadpisuje globalne przyciemnienie uchwytu (layout/_scrollbar.scss)
+    &::-webkit-scrollbar-thumb,
+    &::-webkit-scrollbar-thumb:hover {
+        background: var(--t-scrollbar-thumb) !important;
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+        scrollbar-color: var(--t-scrollbar-thumb) transparent;
+    }
+}
+
+// Cienie
+.tn-ribbon > section {
+    @include scroll-shadow-x;
+    align-items: flex-start; // lista zachowuje swoją wysokość, cienie na całą wysokość
+}
+
+.tc-tabs > header > ul {
+    @include scroll-shadow-x;
+
+    // Cienie nie mogą wystawać poza zaokrąglone górne rogi headera (ui/_tabs.scss).
+    // Promień idzie łańcuchem inherit: header -> ul -> ::before/::after, więc tam,
+    // gdzie header ma border-radius: 0 (tf-noborder, zagnieżdżone zakładki), cień
+    // też jest prosty.
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+
+    &::before {
+        border-top-left-radius: inherit;
+    }
+    &::after {
+        border-top-right-radius: inherit;
+    }
+}
+
+.tc-tabs > section {
+    @include scroll-shadow-y;
+    --t-scroll-shadow-inset: var(--tv-default-section-padding);
+}
+
+// Datagrid w zakładce przewija się sam (overflow-x: hidden w ui/_table.scss
+// wymusza overflow-y: auto), a nie sekcja. Nie ma paddingu, więc inset = 0.
+.tc-tabs > section > .td-datagrid {
+    @include scroll-shadow-y;
+    --t-scroll-shadow-inset: 0px;
+}
+
+.tw-window > aside {
+    @include scroll-shadow-y;
+    --t-scroll-shadow-inset: 0px;
+}
+
+// sekcje bez paddingu (ui/_workspace.scss)
+.tc-tabs > section:has(> .td:only-child),
+.tc-workspace .tc-tabs > section:has(.tc-workspace) {
+    --t-scroll-shadow-inset: 0px;
+}
+
+// Stopka zakładek (.tc-tabs::after, ui/_tabs.scss) to 10 px dekoracji pod przewijaną
+// sekcją. Dolny cień ma mieć tę samą długość co pozostałe (--t-scroll-shadow-size),
+// licząc od krawędzi karty, a nie od dołu sekcji. Dlatego jeden gradient jest
+// rozcięty na dwie części:
+//   - cień w sekcji jest krótszy o wysokość stopki i pokazuje górną część gradientu,
+//   - stopka pokazuje dolne 10 px tego samego gradientu (najciemniejszy koniec).
+// Obie części mają tło o pełnej długości cienia, przycięte background-position,
+// więc razem dają jeden ciągły cień.
+// Sekcja nazywa swoją oś przewijania, timeline-scope udostępnia ją stopce, a stopka
+// zanika razem z cieniem w sekcji. Animowana jest zarejestrowana zmienna, a nie
+// opacity, bo sama stopka musi zostać widoczna.
+
+// Wysokość stopki widoczna dla cienia sekcji. Tam, gdzie ui/_tabs.scss
+// i ui/_workspace.scss chowają stopkę, zerujemy ją, żeby cień miał pełną długość.
+.tc-tabs {
+    --t-tabs-footer: 10px;
+}
+
+@media only screen and (max-width: 991px) {
+    .tc-tabs .tc-tabs {
+        --t-tabs-footer: 0px;
+    }
+    .tc-workspace > .tc-tabs,
+    .tc-workspace-it > .tc-tabs {
+        --t-tabs-footer: 10px;
+    }
+}
+
+.tc-tabs .tc-tabs.tf-noborder {
+    --t-tabs-footer: 0px;
+}
+
+// tu stopka ma content: unset !important
+.tc-workspace section:has(.tc-workspace) .tc-tabs,
+.tc-workspace:has(.tc-workspace) .tc-workspace .tc-tabs,
+.tc-tabs:has(.tc-workspace) {
+    --t-tabs-footer: 0px !important;
+}
+
+@property --t-scroll-shadow-cap {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+
+@keyframes t-scroll-shadow-cap-out {
+    from { --t-scroll-shadow-cap: 1; }
+    to { --t-scroll-shadow-cap: 0; }
+}
+
+@supports (timeline-scope: none) and (animation-timeline: scroll()) {
+    .tc-tabs {
+        timeline-scope: --t-tabs-scroll;
+    }
+
+    // Nazwę nadaje tylko jeden element na zakładkę: przy dwóch oś byłaby nieaktywna.
+    .tc-tabs > section:not(:has(> .td-datagrid)),
+    .tc-tabs > section > .td-datagrid {
+        scroll-timeline: --t-tabs-scroll block;
+    }
+
+    // dolny cień sekcji: krótszy o stopkę, górna część gradientu
+    .tc-tabs > section:not(:has(> .td-datagrid))::after,
+    .tc-tabs > section > .td-datagrid::after {
+        height: calc(var(--t-scroll-shadow-size) - var(--t-tabs-footer));
+        margin-top: calc(var(--t-tabs-footer) - var(--t-scroll-shadow-size));
+        background-size: 100% var(--t-scroll-shadow-size);
+        background-position: top;
+        background-repeat: no-repeat;
+    }
+
+    // stopka: dolna część tego samego gradientu
+    .tc-tabs::after {
+        background-image: -scroll-shadow-gradient(
+            to top,
+            color-mix(in srgb, var(--t-scroll-shadow-color) calc(var(--t-scroll-shadow-cap) * 100%), transparent)
+        );
+        // sekcja ma po prawej pasek przewijania (zawsze zajmuje miejsce), a cień w niej
+        // kończy się przed nim - w stopce gradient też kończymy przed paskiem
+        background-size: calc(100% - var(--t-scrollbar-width)) var(--t-scroll-shadow-size);
+        background-position: left bottom;
+        background-repeat: no-repeat;
+        animation: t-scroll-shadow-cap-out linear both;
+        animation-timeline: --t-tabs-scroll;
+        animation-range: calc(100% - var(--t-scroll-shadow-fade)) 100%;
+    }
+}

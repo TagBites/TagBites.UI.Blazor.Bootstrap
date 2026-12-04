@@ -17110,6 +17110,366 @@ div.tl.tl-wrapgrid {
 }
 
 :root {
+  --t-scroll-shadow-size: 38px;
+  --t-scroll-shadow-color: rgb(0 0 0 / 0.24);
+  --t-scroll-shadow-fade: 40px;
+  --t-scrollbar-thumb: #d2d2d2;
+  --t-scrollbar-width: 8px;
+}
+
+html[data-bs-theme=dark] {
+  --t-scroll-shadow-color: rgb(0 0 0 / 0.6);
+  --t-scrollbar-thumb: #464646;
+}
+
+@keyframes t-scroll-shadow-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes t-scroll-shadow-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.tn-ribbon > section::-webkit-scrollbar-thumb,
+.tc-tabs > header > ul::-webkit-scrollbar-thumb,
+.tc-tabs > section::-webkit-scrollbar-thumb,
+.tc-tabs > section > .td-datagrid::-webkit-scrollbar-thumb,
+.tw-window > aside::-webkit-scrollbar-thumb {
+  background: transparent !important;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .tn-ribbon > section,
+  .tc-tabs > header > ul,
+  .tc-tabs > section,
+  .tc-tabs > section > .td-datagrid,
+  .tw-window > aside {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+}
+
+.tn-ribbon:hover > section::-webkit-scrollbar,
+.tc-tabs > header:hover > ul::-webkit-scrollbar,
+.tc-tabs > section:hover::-webkit-scrollbar,
+.tc-tabs > section:hover > .td-datagrid::-webkit-scrollbar,
+.tw-window > aside:hover::-webkit-scrollbar {
+  background-color: rgba(0, 0, 0, 0.004);
+}
+.tn-ribbon:hover > section::-webkit-scrollbar-thumb, .tn-ribbon:hover > section::-webkit-scrollbar-thumb:hover,
+.tc-tabs > header:hover > ul::-webkit-scrollbar-thumb,
+.tc-tabs > header:hover > ul::-webkit-scrollbar-thumb:hover,
+.tc-tabs > section:hover::-webkit-scrollbar-thumb,
+.tc-tabs > section:hover::-webkit-scrollbar-thumb:hover,
+.tc-tabs > section:hover > .td-datagrid::-webkit-scrollbar-thumb,
+.tc-tabs > section:hover > .td-datagrid::-webkit-scrollbar-thumb:hover,
+.tw-window > aside:hover::-webkit-scrollbar-thumb,
+.tw-window > aside:hover::-webkit-scrollbar-thumb:hover {
+  background: var(--t-scrollbar-thumb) !important;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .tn-ribbon:hover > section,
+  .tc-tabs > header:hover > ul,
+  .tc-tabs > section:hover,
+  .tc-tabs > section:hover > .td-datagrid,
+  .tw-window > aside:hover {
+    scrollbar-color: var(--t-scrollbar-thumb) transparent;
+  }
+}
+
+.tn-ribbon > section::before, .tn-ribbon > section::after {
+  content: "";
+  position: sticky;
+  z-index: 2;
+  flex: 0 0 var(--t-scroll-shadow-size);
+  pointer-events: none;
+  opacity: 0;
+}
+@supports (animation-timeline: scroll()) {
+  .tn-ribbon > section::before {
+    animation: t-scroll-shadow-in linear both;
+    animation-timeline: scroll(nearest inline);
+    animation-range: 0 var(--t-scroll-shadow-fade);
+  }
+  .tn-ribbon > section::after {
+    animation: t-scroll-shadow-out linear both;
+    animation-timeline: scroll(nearest inline);
+    animation-range: calc(100% - var(--t-scroll-shadow-fade)) 100%;
+  }
+}
+.tn-ribbon > section {
+  display: flex;
+  flex-wrap: nowrap;
+}
+.tn-ribbon > section > * {
+  flex-shrink: 0;
+}
+.tn-ribbon > section::before, .tn-ribbon > section::after {
+  align-self: stretch;
+}
+.tn-ribbon > section::before {
+  left: 0;
+  margin-right: calc(-1 * var(--t-scroll-shadow-size));
+  background: linear-gradient(to right, var(--t-scroll-shadow-color), color-mix(in srgb, var(--t-scroll-shadow-color) 56%, transparent) 25%, color-mix(in srgb, var(--t-scroll-shadow-color) 25%, transparent) 50%, color-mix(in srgb, var(--t-scroll-shadow-color) 6%, transparent) 75%, transparent);
+}
+.tn-ribbon > section::after {
+  right: 0;
+  margin-left: calc(-1 * var(--t-scroll-shadow-size));
+  background: linear-gradient(to left, var(--t-scroll-shadow-color), color-mix(in srgb, var(--t-scroll-shadow-color) 56%, transparent) 25%, color-mix(in srgb, var(--t-scroll-shadow-color) 25%, transparent) 50%, color-mix(in srgb, var(--t-scroll-shadow-color) 6%, transparent) 75%, transparent);
+}
+.tn-ribbon > section {
+  align-items: flex-start;
+}
+
+.tc-tabs > header > ul::before, .tc-tabs > header > ul::after {
+  content: "";
+  position: sticky;
+  z-index: 2;
+  flex: 0 0 var(--t-scroll-shadow-size);
+  pointer-events: none;
+  opacity: 0;
+}
+@supports (animation-timeline: scroll()) {
+  .tc-tabs > header > ul::before {
+    animation: t-scroll-shadow-in linear both;
+    animation-timeline: scroll(nearest inline);
+    animation-range: 0 var(--t-scroll-shadow-fade);
+  }
+  .tc-tabs > header > ul::after {
+    animation: t-scroll-shadow-out linear both;
+    animation-timeline: scroll(nearest inline);
+    animation-range: calc(100% - var(--t-scroll-shadow-fade)) 100%;
+  }
+}
+.tc-tabs > header > ul {
+  display: flex;
+  flex-wrap: nowrap;
+}
+.tc-tabs > header > ul > * {
+  flex-shrink: 0;
+}
+.tc-tabs > header > ul::before, .tc-tabs > header > ul::after {
+  align-self: stretch;
+}
+.tc-tabs > header > ul::before {
+  left: 0;
+  margin-right: calc(-1 * var(--t-scroll-shadow-size));
+  background: linear-gradient(to right, var(--t-scroll-shadow-color), color-mix(in srgb, var(--t-scroll-shadow-color) 56%, transparent) 25%, color-mix(in srgb, var(--t-scroll-shadow-color) 25%, transparent) 50%, color-mix(in srgb, var(--t-scroll-shadow-color) 6%, transparent) 75%, transparent);
+}
+.tc-tabs > header > ul::after {
+  right: 0;
+  margin-left: calc(-1 * var(--t-scroll-shadow-size));
+  background: linear-gradient(to left, var(--t-scroll-shadow-color), color-mix(in srgb, var(--t-scroll-shadow-color) 56%, transparent) 25%, color-mix(in srgb, var(--t-scroll-shadow-color) 25%, transparent) 50%, color-mix(in srgb, var(--t-scroll-shadow-color) 6%, transparent) 75%, transparent);
+}
+.tc-tabs > header > ul {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+.tc-tabs > header > ul::before {
+  border-top-left-radius: inherit;
+}
+.tc-tabs > header > ul::after {
+  border-top-right-radius: inherit;
+}
+
+.tc-tabs > section::before, .tc-tabs > section::after {
+  content: "";
+  position: sticky;
+  z-index: 2;
+  flex: 0 0 var(--t-scroll-shadow-size);
+  pointer-events: none;
+  opacity: 0;
+}
+@supports (animation-timeline: scroll()) {
+  .tc-tabs > section::before {
+    animation: t-scroll-shadow-in linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 var(--t-scroll-shadow-fade);
+  }
+  .tc-tabs > section::after {
+    animation: t-scroll-shadow-out linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: calc(100% - var(--t-scroll-shadow-fade)) 100%;
+  }
+}
+.tc-tabs > section::before, .tc-tabs > section::after {
+  display: block;
+  align-self: stretch;
+  height: var(--t-scroll-shadow-size);
+  margin-left: calc(-1 * var(--t-scroll-shadow-inset, 0px));
+  margin-right: calc(-1 * var(--t-scroll-shadow-inset, 0px));
+}
+.tc-tabs > section::before {
+  top: calc(-1 * var(--t-scroll-shadow-inset, 0px));
+  margin-bottom: calc(-1 * var(--t-scroll-shadow-size));
+  background: linear-gradient(to bottom, var(--t-scroll-shadow-color), color-mix(in srgb, var(--t-scroll-shadow-color) 56%, transparent) 25%, color-mix(in srgb, var(--t-scroll-shadow-color) 25%, transparent) 50%, color-mix(in srgb, var(--t-scroll-shadow-color) 6%, transparent) 75%, transparent);
+}
+.tc-tabs > section::after {
+  bottom: calc(-1 * var(--t-scroll-shadow-inset, 0px));
+  margin-top: calc(-1 * var(--t-scroll-shadow-size));
+  background: linear-gradient(to top, var(--t-scroll-shadow-color), color-mix(in srgb, var(--t-scroll-shadow-color) 56%, transparent) 25%, color-mix(in srgb, var(--t-scroll-shadow-color) 25%, transparent) 50%, color-mix(in srgb, var(--t-scroll-shadow-color) 6%, transparent) 75%, transparent);
+}
+.tc-tabs > section {
+  --t-scroll-shadow-inset: var(--tv-default-section-padding);
+}
+
+.tc-tabs > section > .td-datagrid::before, .tc-tabs > section > .td-datagrid::after {
+  content: "";
+  position: sticky;
+  z-index: 2;
+  flex: 0 0 var(--t-scroll-shadow-size);
+  pointer-events: none;
+  opacity: 0;
+}
+@supports (animation-timeline: scroll()) {
+  .tc-tabs > section > .td-datagrid::before {
+    animation: t-scroll-shadow-in linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 var(--t-scroll-shadow-fade);
+  }
+  .tc-tabs > section > .td-datagrid::after {
+    animation: t-scroll-shadow-out linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: calc(100% - var(--t-scroll-shadow-fade)) 100%;
+  }
+}
+.tc-tabs > section > .td-datagrid::before, .tc-tabs > section > .td-datagrid::after {
+  display: block;
+  align-self: stretch;
+  height: var(--t-scroll-shadow-size);
+  margin-left: calc(-1 * var(--t-scroll-shadow-inset, 0px));
+  margin-right: calc(-1 * var(--t-scroll-shadow-inset, 0px));
+}
+.tc-tabs > section > .td-datagrid::before {
+  top: calc(-1 * var(--t-scroll-shadow-inset, 0px));
+  margin-bottom: calc(-1 * var(--t-scroll-shadow-size));
+  background: linear-gradient(to bottom, var(--t-scroll-shadow-color), color-mix(in srgb, var(--t-scroll-shadow-color) 56%, transparent) 25%, color-mix(in srgb, var(--t-scroll-shadow-color) 25%, transparent) 50%, color-mix(in srgb, var(--t-scroll-shadow-color) 6%, transparent) 75%, transparent);
+}
+.tc-tabs > section > .td-datagrid::after {
+  bottom: calc(-1 * var(--t-scroll-shadow-inset, 0px));
+  margin-top: calc(-1 * var(--t-scroll-shadow-size));
+  background: linear-gradient(to top, var(--t-scroll-shadow-color), color-mix(in srgb, var(--t-scroll-shadow-color) 56%, transparent) 25%, color-mix(in srgb, var(--t-scroll-shadow-color) 25%, transparent) 50%, color-mix(in srgb, var(--t-scroll-shadow-color) 6%, transparent) 75%, transparent);
+}
+.tc-tabs > section > .td-datagrid {
+  --t-scroll-shadow-inset: 0px;
+}
+
+.tw-window > aside::before, .tw-window > aside::after {
+  content: "";
+  position: sticky;
+  z-index: 2;
+  flex: 0 0 var(--t-scroll-shadow-size);
+  pointer-events: none;
+  opacity: 0;
+}
+@supports (animation-timeline: scroll()) {
+  .tw-window > aside::before {
+    animation: t-scroll-shadow-in linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 var(--t-scroll-shadow-fade);
+  }
+  .tw-window > aside::after {
+    animation: t-scroll-shadow-out linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: calc(100% - var(--t-scroll-shadow-fade)) 100%;
+  }
+}
+.tw-window > aside::before, .tw-window > aside::after {
+  display: block;
+  align-self: stretch;
+  height: var(--t-scroll-shadow-size);
+  margin-left: calc(-1 * var(--t-scroll-shadow-inset, 0px));
+  margin-right: calc(-1 * var(--t-scroll-shadow-inset, 0px));
+}
+.tw-window > aside::before {
+  top: calc(-1 * var(--t-scroll-shadow-inset, 0px));
+  margin-bottom: calc(-1 * var(--t-scroll-shadow-size));
+  background: linear-gradient(to bottom, var(--t-scroll-shadow-color), color-mix(in srgb, var(--t-scroll-shadow-color) 56%, transparent) 25%, color-mix(in srgb, var(--t-scroll-shadow-color) 25%, transparent) 50%, color-mix(in srgb, var(--t-scroll-shadow-color) 6%, transparent) 75%, transparent);
+}
+.tw-window > aside::after {
+  bottom: calc(-1 * var(--t-scroll-shadow-inset, 0px));
+  margin-top: calc(-1 * var(--t-scroll-shadow-size));
+  background: linear-gradient(to top, var(--t-scroll-shadow-color), color-mix(in srgb, var(--t-scroll-shadow-color) 56%, transparent) 25%, color-mix(in srgb, var(--t-scroll-shadow-color) 25%, transparent) 50%, color-mix(in srgb, var(--t-scroll-shadow-color) 6%, transparent) 75%, transparent);
+}
+.tw-window > aside {
+  --t-scroll-shadow-inset: 0px;
+}
+
+.tc-tabs > section:has(> .td:only-child),
+.tc-workspace .tc-tabs > section:has(.tc-workspace) {
+  --t-scroll-shadow-inset: 0px;
+}
+
+.tc-tabs {
+  --t-tabs-footer: 10px;
+}
+
+@media only screen and (max-width: 991px) {
+  .tc-tabs .tc-tabs {
+    --t-tabs-footer: 0px;
+  }
+  .tc-workspace > .tc-tabs,
+  .tc-workspace-it > .tc-tabs {
+    --t-tabs-footer: 10px;
+  }
+}
+.tc-tabs .tc-tabs.tf-noborder {
+  --t-tabs-footer: 0px;
+}
+
+.tc-workspace section:has(.tc-workspace) .tc-tabs,
+.tc-workspace:has(.tc-workspace) .tc-workspace .tc-tabs,
+.tc-tabs:has(.tc-workspace) {
+  --t-tabs-footer: 0px !important;
+}
+
+@property --t-scroll-shadow-cap {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes t-scroll-shadow-cap-out {
+  from {
+    --t-scroll-shadow-cap: 1;
+  }
+  to {
+    --t-scroll-shadow-cap: 0;
+  }
+}
+@supports (timeline-scope: none) and (animation-timeline: scroll()) {
+  .tc-tabs {
+    timeline-scope: --t-tabs-scroll;
+  }
+  .tc-tabs > section:not(:has(> .td-datagrid)),
+  .tc-tabs > section > .td-datagrid {
+    scroll-timeline: --t-tabs-scroll block;
+  }
+  .tc-tabs > section:not(:has(> .td-datagrid))::after,
+  .tc-tabs > section > .td-datagrid::after {
+    height: calc(var(--t-scroll-shadow-size) - var(--t-tabs-footer));
+    margin-top: calc(var(--t-tabs-footer) - var(--t-scroll-shadow-size));
+    background-size: 100% var(--t-scroll-shadow-size);
+    background-position: top;
+    background-repeat: no-repeat;
+  }
+  .tc-tabs::after {
+    background-image: linear-gradient(to top, color-mix(in srgb, var(--t-scroll-shadow-color) calc(var(--t-scroll-shadow-cap) * 100%), transparent), color-mix(in srgb, color-mix(in srgb, var(--t-scroll-shadow-color) calc(var(--t-scroll-shadow-cap) * 100%), transparent) 56%, transparent) 25%, color-mix(in srgb, color-mix(in srgb, var(--t-scroll-shadow-color) calc(var(--t-scroll-shadow-cap) * 100%), transparent) 25%, transparent) 50%, color-mix(in srgb, color-mix(in srgb, var(--t-scroll-shadow-color) calc(var(--t-scroll-shadow-cap) * 100%), transparent) 6%, transparent) 75%, transparent);
+    background-size: calc(100% - var(--t-scrollbar-width)) var(--t-scroll-shadow-size);
+    background-position: left bottom;
+    background-repeat: no-repeat;
+    animation: t-scroll-shadow-cap-out linear both;
+    animation-timeline: --t-tabs-scroll;
+    animation-range: calc(100% - var(--t-scroll-shadow-fade)) 100%;
+  }
+}
+:root {
   --tv-ribbon-tabs-h: 45px;
   --tv-ribbon-status-h: 32px;
   --tv-window-bar-h: 40px;
