@@ -183,6 +183,12 @@ table tbody tr:hover,
     transition: 0.1s;
     border-radius: 6px;
 }
+// Tabele w modalach (długie listy): bez animacji hovera. Przy przewijaniu wiersze
+// przesuwają się pod kursorem i każdy uruchamiał animację tła, a modal ma pod sobą
+// backdrop-filter na cały ekran - laguje m.in. przez RDP. Kolor hovera zostaje.
+.tw-modal section table tbody tr:hover {
+    transition: none;
+}
 .tn-navbar li>span:hover{
     cursor: pointer;
 }

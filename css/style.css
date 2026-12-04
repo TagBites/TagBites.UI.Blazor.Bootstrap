@@ -12972,6 +12972,10 @@ table tbody tr:hover,
   border-radius: 6px;
 }
 
+.tw-modal section table tbody tr:hover {
+  transition: none;
+}
+
 .tn-navbar li > span:hover {
   cursor: pointer;
 }
